@@ -43,7 +43,7 @@ export const FrameIdentitySchema = z.object({
 });
 
 export const SurfaceInfoSchema = z.object({
-  surfaceId: z.string().uuid(),
+  surfaceId: z.guid(),
   hostSurfaceId: z.string(),
   type: z.enum(['tab', 'popup', 'window', 'webview']),
   openerSurfaceId: z.string().optional(),
@@ -70,7 +70,7 @@ export const StepEffectSchema = z.object({
   targetUrl: z.string().optional(),
   surfaceId: z.string().optional(),
   timestamp: z.number().optional(),
-  details: z.record(z.any()).optional(),
+  details: z.record(z.string(), z.any()).optional(),
 });
 
 const BaseStepFields = {
@@ -91,7 +91,7 @@ const BaseStepFields = {
   requiredSource: z.string().optional(),
   requiredScope: z.string().optional(),
   effects: z.array(StepEffectSchema).optional(),
-  meta: z.record(z.any()).optional(),
+  meta: z.record(z.string(), z.any()).optional(),
 };
 
 export const KeyModifiersSchema = z.object({
@@ -282,7 +282,7 @@ export const SemanticCandidateSchema = z.object({
   requiredSource: z.string().optional(),
   requiredScope: z.string().optional(),
   effects: z.array(StepEffectSchema).optional(),
-  meta: z.record(z.any()).optional(),
+  meta: z.record(z.string(), z.any()).optional(),
 });
 
 export const AdapterDecisionSchema = z.discriminatedUnion('kind', [
@@ -305,7 +305,7 @@ export const AdapterDecisionSchema = z.discriminatedUnion('kind', [
 
 export const RecordingEnvelopeSchema = z.object({
   protocolVersion: ProtocolVersionSchema,
-  recordingSessionId: z.string().uuid(),
+  recordingSessionId: z.guid(),
   recordedAt: z.string().datetime().or(z.string().regex(/^\d{4}-\d{2}-\d{2}T/)),
   producer: ProducerProvenanceSchema,
   capabilities: z.array(RecorderCapabilitySchema).default([]),
@@ -352,7 +352,7 @@ export const ReplayVerdictSchema = z.object({
   category: ReplayErrorCategorySchema,
   message: z.string(),
   recoverable: z.boolean().default(false),
-  details: z.record(z.any()).optional(),
+  details: z.record(z.string(), z.any()).optional(),
 });
 
 export const StepExecutionStatusSchema = z.enum([
@@ -380,13 +380,13 @@ export const StepExecutionResultSchema = z.object({
   verdict: ReplayVerdictSchema.optional(),
   heal: HealRecordSchema.optional(),
   screenshotKey: z.string().optional(),
-  extractedOutputs: z.record(z.string().nullable()).optional(),
+  extractedOutputs: z.record(z.string(), z.string().nullable()).optional(),
 });
 
 export const ExecutionEnvironmentSchema = z.object({
   baseUrl: z.string().optional(),
-  credentials: z.record(z.string()).optional(),
-  headers: z.record(z.string()).optional(),
+  credentials: z.record(z.string(), z.string()).optional(),
+  headers: z.record(z.string(), z.string()).optional(),
   viewport: z.object({
     width: z.number().int().positive(),
     height: z.number().int().positive(),
@@ -395,13 +395,13 @@ export const ExecutionEnvironmentSchema = z.object({
 
 export const ExecutionRequestSchema = z.object({
   jobExecutionId: z.string().min(1),
-  runId: z.string().uuid().optional(),
-  recordingId: z.string().uuid().optional(),
-  suiteId: z.string().uuid().optional(),
-  steps: z.array(z.union([SemanticStepV2Schema, z.record(z.any())])),
+  runId: z.guid().optional(),
+  recordingId: z.guid().optional(),
+  suiteId: z.guid().optional(),
+  steps: z.array(z.union([SemanticStepV2Schema, z.record(z.string(), z.any())])),
   patchId: z.string().default('generic'),
   schemaVersion: z.string().default('2.0'),
-  parameters: z.record(z.string()).optional(),
+  parameters: z.record(z.string(), z.string()).optional(),
   knownErrorTypes: z.array(z.string()).optional(),
   captureScreenshots: z.boolean().default(false),
   callbackUrl: z.string().url().optional(),
@@ -462,7 +462,7 @@ export const ExecutionEventSchema = z.discriminatedUnion('type', [
     durationMs: z.number().nonnegative(),
     stepCount: z.number().int().nonnegative(),
     results: z.array(StepExecutionResultSchema),
-    outputs: z.record(z.string().nullable()).optional(),
+    outputs: z.record(z.string(), z.string().nullable()).optional(),
     error: z.string().nullable().optional(),
     timestamp: z.string().optional(),
   }),
@@ -476,12 +476,12 @@ export const ExecutionArtifactDescriptorSchema = z.object({
 
 export const ExecutionResultSchema = z.object({
   jobExecutionId: z.string().min(1),
-  runId: z.string().uuid().optional(),
+  runId: z.guid().optional(),
   success: z.boolean(),
   durationMs: z.number().nonnegative(),
   stepCount: z.number().int().nonnegative(),
   results: z.array(StepExecutionResultSchema),
-  outputs: z.record(z.string().nullable()).default({}),
+  outputs: z.record(z.string(), z.string().nullable()).default({}),
   error: z.string().nullable().optional(),
   verdict: ReplayVerdictSchema.optional(),
   artifacts: z.array(ExecutionArtifactDescriptorSchema).optional(),

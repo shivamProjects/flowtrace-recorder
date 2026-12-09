@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "package": "node scripts/package-zip.mjs"
+    "verify:isolation": "node scripts/verify-no-desktop-deps.mjs",
+    "package": "pnpm run build && pnpm run verify:isolation && node scripts/package-zip.mjs"
   },
   "dependencies": {
     "@flowtrace/contracts": "workspace:*",

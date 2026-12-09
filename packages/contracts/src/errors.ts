@@ -20,7 +20,7 @@ export type FlowTraceErrorCode = z.infer<typeof FlowTraceErrorCodeSchema>;
 export const FlowTraceErrorPayloadSchema = z.object({
   code: FlowTraceErrorCodeSchema,
   message: z.string(),
-  details: z.record(z.any()).optional(),
+  details: z.record(z.string(), z.any()).optional(),
   timestamp: z.string().datetime()
 });
 

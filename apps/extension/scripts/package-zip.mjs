@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, cpSync } from 'n
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, execSync } from 'node:child_process';
+import { verifyIsolation } from './verify-no-desktop-deps.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -58,4 +59,5 @@ if (process.platform === 'win32') {
 }
 
 const stats = statSync(zipPath);
-console.log(`[package] ✓ Extension packaged: ${zipName} (${(stats.size / 1024).toFixed(1)} KB)`);
+verifyIsolation({ extDir: recorderDir, repoRoot: resolve(recorderDir, '../..'), zipPath, requireZip: true });
+console.log(`[package] ✓ Extension packaged & verified: ${zipName} (${(stats.size / 1024).toFixed(1)} KB)`);
