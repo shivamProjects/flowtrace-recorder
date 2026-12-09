@@ -39,6 +39,7 @@ const options = {
   minify: !watch,
   legalComments: 'none',
   logLevel: 'info',
+  metafile: true,
 };
 
 function copyStatic() {
@@ -135,6 +136,9 @@ if (watch) {
   await ctx.watch();
   console.log('[build] watching — load dist/ as an unpacked extension');
 } else {
-  await build(options);
+  const result = await build(options);
+  if (result.metafile) {
+    writeFileSync(resolve(out, 'build-meta.json'), JSON.stringify(result.metafile, null, 2), 'utf8');
+  }
   console.log('[build] dist/ ready — load it as an unpacked extension');
 }
