@@ -79,8 +79,8 @@ export const RecordingStepSchema = z.object({
 });
 
 export const RecordingVersionSchema = z.object({
-  id: z.string().uuid().optional(),
-  recordingId: z.string().uuid(),
+  id: z.guid().optional(),
+  recordingId: z.guid(),
   versionNumber: z.number().int().positive(),
   rawSteps: z.array(RecordingStepSchema),
   normalizedSteps: z.array(RecordingStepSchema).optional(),
@@ -94,13 +94,13 @@ export const RecordingVersionSchema = z.object({
 });
 
 export const RecordingSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   workspaceId: z.string().min(1),
   applicationId: z.string().min(1),
   name: z.string().min(1),
   description: z.string().nullable().optional(),
   tags: z.array(z.string()).default([]),
-  currentVersionId: z.string().uuid().nullable().optional(),
+  currentVersionId: z.guid().nullable().optional(),
   status: z.enum(['ACTIVE', 'DRAFT', 'ARCHIVED']).default('ACTIVE'),
   createdBy: z.string(),
   createdAt: z.string().datetime(),
@@ -108,8 +108,8 @@ export const RecordingSchema = z.object({
 });
 
 export const ExecutionStepResultSchema = z.object({
-  id: z.string().uuid().optional(),
-  executionId: z.string().uuid(),
+  id: z.guid().optional(),
+  executionId: z.guid(),
   stepIndex: z.number().int().nonnegative(),
   action: z.string(),
   description: z.string().optional(),
@@ -119,7 +119,7 @@ export const ExecutionStepResultSchema = z.object({
   startedAt: z.string().datetime().optional(),
   endedAt: z.string().datetime().optional(),
   error: z.string().optional(),
-  recovery: z.record(z.any()).optional(),
+  recovery: z.record(z.string(), z.any()).optional(),
   viaAi: z.boolean().default(false),
   errorType: z.string().optional(),
   screenshotStorageKey: z.string().optional()
@@ -127,10 +127,10 @@ export const ExecutionStepResultSchema = z.object({
 
 export const ExecutionDispatchPayloadSchema = z.object({
   workspaceId: z.string().min(1),
-  recordingId: z.string().uuid(),
+  recordingId: z.guid(),
   versionNumber: z.number().int().positive().optional(),
-  environmentId: z.string().uuid(),
-  parameterValues: z.record(z.any()).default({}),
+  environmentId: z.guid(),
+  parameterValues: z.record(z.string(), z.any()).default({}),
   triggerSource: z.enum(['UI', 'API', 'SCHEDULE', 'PLATFORM_CHAIN', 'RELEASE_TEST']).default('API'),
   captureScreenshots: z.boolean().default(true),
   generatePdfReport: z.boolean().default(false),
@@ -140,15 +140,15 @@ export const ExecutionDispatchPayloadSchema = z.object({
 });
 
 export const ExecutionResponseSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   workspaceId: z.string(),
-  recordingId: z.string().uuid(),
-  recordingVersionId: z.string().uuid().optional(),
-  environmentId: z.string().uuid().nullable().optional(),
+  recordingId: z.guid(),
+  recordingVersionId: z.guid().optional(),
+  environmentId: z.guid().nullable().optional(),
   status: ExecutionStatusSchema,
   healed: z.boolean().default(false),
   healCount: z.number().int().nonnegative().default(0),
-  parameterSnapshot: z.record(z.any()).default({}),
+  parameterSnapshot: z.record(z.string(), z.any()).default({}),
   durationMs: z.number().nullable().optional(),
   errorMessage: z.string().nullable().optional(),
   startedAt: z.string().datetime().nullable().optional(),
@@ -158,15 +158,15 @@ export const ExecutionResponseSchema = z.object({
 });
 
 export const RepairRecordSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.guid().optional(),
   workspaceId: z.string(),
-  recordingId: z.string().uuid(),
+  recordingId: z.guid(),
   stepIndex: z.number().int().nonnegative(),
   brokenSelector: z.string(),
   repairedSelector: z.string(),
   recoveryStrategy: z.string(),
   confidenceScore: z.number().min(0).max(1).optional(),
-  evidence: z.record(z.any()).default({}),
+  evidence: z.record(z.string(), z.any()).default({}),
   status: z.enum(['PENDING_REVIEW', 'APPROVED', 'AUTO_APPLIED', 'REJECTED', 'REVERTED']).default('AUTO_APPLIED'),
   reviewedBy: z.string().optional(),
   reviewedAt: z.string().datetime().optional(),
@@ -174,8 +174,8 @@ export const RepairRecordSchema = z.object({
 });
 
 export const CapturedOutputSchema = z.object({
-  id: z.string().uuid().optional(),
-  executionId: z.string().uuid(),
+  id: z.guid().optional(),
+  executionId: z.guid(),
   stepIndex: z.number().int().nonnegative(),
   outputName: z.string().min(1),
   outputValue: z.string(),
@@ -194,12 +194,12 @@ export const WorkClaimRequestSchema = z.object({
 });
 
 export const WorkClaimRunDetailsSchema = z.object({
-  runId: z.string().uuid(),
-  orgId: z.string().uuid(),
-  recordingId: z.string().uuid(),
-  recordingVersionId: z.string().uuid().optional(),
-  environmentId: z.string().uuid().nullable().optional(),
-  parameterValues: z.record(z.any()).default({}),
+  runId: z.guid(),
+  orgId: z.guid(),
+  recordingId: z.guid(),
+  recordingVersionId: z.guid().optional(),
+  environmentId: z.guid().nullable().optional(),
+  parameterValues: z.record(z.string(), z.any()).default({}),
   rawSteps: z.array(RecordingStepSchema),
   normalizedSteps: z.array(RecordingStepSchema).optional(),
   baseUrl: z.string().url().optional(),
@@ -217,7 +217,7 @@ export const WorkClaimResponseSchema = z.object({
 // ============================================================================
 
 export const StepCallbackPayloadSchema = z.object({
-  runId: z.string().uuid(),
+  runId: z.guid(),
   stepIndex: z.number().int().nonnegative(),
   action: z.string(),
   status: z.enum(['PASSED', 'FAILED', 'SKIPPED', 'WARN', 'passed', 'failed', 'skipped', 'warn']),
@@ -230,34 +230,34 @@ export const StepCallbackPayloadSchema = z.object({
 });
 
 export const HealCallbackPayloadSchema = z.object({
-  runId: z.string().uuid(),
+  runId: z.guid(),
   stepIndex: z.number().int().nonnegative(),
   healApplied: z.boolean().default(true),
   healMethod: z.string(),
   healConfidence: z.union([z.number(), z.string()]).optional(),
   healFrom: z.string(),
   healTo: z.string(),
-  recoveryJson: z.record(z.any()).optional()
+  recoveryJson: z.record(z.string(), z.any()).optional()
 });
 
 export const HealSkippedCallbackPayloadSchema = z.object({
-  runId: z.string().uuid(),
+  runId: z.guid(),
   stepIndex: z.number().int().nonnegative(),
   healSkippedReason: z.string(),
   attemptedMethod: z.string().optional()
 });
 
 export const HeartbeatCallbackPayloadSchema = z.object({
-  runId: z.string().uuid(),
+  runId: z.guid(),
   workerNodeId: z.string(),
   currentStepIndex: z.number().int().nonnegative().optional(),
   timestamp: z.string().datetime().optional()
 });
 
 export const OutputsCallbackPayloadSchema = z.object({
-  runId: z.string().uuid(),
+  runId: z.guid(),
   outputs: z.union([
-    z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])),
+    z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])),
     z.array(
       z.object({
         name: z.string(),
@@ -269,7 +269,7 @@ export const OutputsCallbackPayloadSchema = z.object({
 });
 
 export const ErrorCallbackPayloadSchema = z.object({
-  runId: z.string().uuid(),
+  runId: z.guid(),
   error: z.string(),
   errorType: z.string().optional(),
   stepIndex: z.number().int().nonnegative().optional(),
@@ -277,7 +277,7 @@ export const ErrorCallbackPayloadSchema = z.object({
 });
 
 export const CompleteCallbackPayloadSchema = z.object({
-  runId: z.string().uuid(),
+  runId: z.guid(),
   status: z.enum(['PASSED', 'FAILED', 'passed', 'failed', 'CANCELLED', 'cancelled']),
   durationMs: z.number().int().nonnegative().optional(),
   healed: z.boolean().default(false),
@@ -286,16 +286,16 @@ export const CompleteCallbackPayloadSchema = z.object({
 });
 
 export const AutomationScheduleSchema = z.object({
-  id: z.string().uuid(),
-  orgId: z.string().uuid().optional(),
+  id: z.guid(),
+  orgId: z.guid().optional(),
   name: z.string().min(1),
   description: z.string().optional(),
-  suiteId: z.string().uuid().nullable().optional(),
-  recordingId: z.string().uuid().nullable().optional(),
-  environmentId: z.string().uuid().nullable().optional(),
+  suiteId: z.guid().nullable().optional(),
+  recordingId: z.guid().nullable().optional(),
+  environmentId: z.guid().nullable().optional(),
   cronExpression: z.string().min(1),
   timezone: z.string().default('UTC'),
-  parameters: z.record(z.any()).default({}),
+  parameters: z.record(z.string(), z.any()).default({}),
   enabled: z.boolean().default(true),
   nextRunAt: z.string().datetime().nullable().optional(),
   lastRunAt: z.string().datetime().nullable().optional(),
@@ -307,12 +307,12 @@ export const AutomationScheduleSchema = z.object({
 export const CreateAutomationScheduleSchema = z.object({
   name: z.string().min(1),
   description: z.string().optional(),
-  suiteId: z.string().uuid().optional(),
-  recordingId: z.string().uuid().optional(),
-  environmentId: z.string().uuid().optional(),
+  suiteId: z.guid().optional(),
+  recordingId: z.guid().optional(),
+  environmentId: z.guid().optional(),
   cronExpression: z.string().min(1),
   timezone: z.string().default('UTC'),
-  parameters: z.record(z.any()).default({}),
+  parameters: z.record(z.string(), z.any()).default({}),
   enabled: z.boolean().default(true)
 }).refine(data => data.suiteId || data.recordingId, {
   message: 'Either suiteId or recordingId must be provided'
