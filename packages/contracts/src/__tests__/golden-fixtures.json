@@ -1,0 +1,338 @@
+[
+  {
+    "name": "semanticStepV2_valid_click_strips_unknown",
+    "schema": "SemanticStepV2Schema",
+    "input": {
+      "action": "click",
+      "surfaceId": "11111111-1111-4111-8111-111111111111",
+      "button": "left",
+      "clickCount": 1,
+      "locator": {
+        "primary": "button[name=\"save\"]",
+        "role": "button",
+        "label": "Save Changes"
+      },
+      "skipInReport": false,
+      "extraUnknownKey": "should-strip"
+    },
+    "expectedSuccess": true,
+    "expectedData": {
+      "surfaceId": "11111111-1111-4111-8111-111111111111",
+      "locator": {
+        "primary": "button[name=\"save\"]",
+        "label": "Save Changes",
+        "role": "button"
+      },
+      "skipInReport": false,
+      "action": "click",
+      "button": "left",
+      "clickCount": 1
+    }
+  },
+  {
+    "name": "semanticStepV2_invalid_action",
+    "schema": "SemanticStepV2Schema",
+    "input": {
+      "action": "unknown_verb",
+      "surfaceId": "11111111-1111-4111-8111-111111111111"
+    },
+    "expectedSuccess": false
+  },
+  {
+    "name": "recordingEnvelopeV2_valid",
+    "schema": "RecordingEnvelopeSchema",
+    "input": {
+      "protocolVersion": "2.0",
+      "recordingSessionId": "11111111-1111-4111-8111-111111111111",
+      "recordedAt": "2026-12-09T10:00:00.000Z",
+      "producer": {
+        "kind": "extension",
+        "version": "1.0.0",
+        "platform": "Chrome 128"
+      },
+      "capabilities": [
+        "multiSurface",
+        "nestedFrames",
+        "oracleADF"
+      ],
+      "meta": {
+        "name": "Create Invoice Test",
+        "sourceUrl": "https://erp.example.com/fscmUI",
+        "patchId": "oracle-fusion"
+      },
+      "steps": [
+        {
+          "action": "navigate",
+          "value": "https://erp.example.com/fscmUI",
+          "skipInReport": false
+        },
+        {
+          "action": "selectOption",
+          "value": "Standard",
+          "locator": {
+            "primary": "#invoice-type"
+          },
+          "skipInReport": false
+        }
+      ]
+    },
+    "expectedSuccess": true,
+    "expectedData": {
+      "protocolVersion": "2.0",
+      "recordingSessionId": "11111111-1111-4111-8111-111111111111",
+      "recordedAt": "2026-12-09T10:00:00.000Z",
+      "producer": {
+        "kind": "extension",
+        "version": "1.0.0",
+        "platform": "Chrome 128"
+      },
+      "capabilities": [
+        "multiSurface",
+        "nestedFrames",
+        "oracleADF"
+      ],
+      "meta": {
+        "name": "Create Invoice Test",
+        "sourceUrl": "https://erp.example.com/fscmUI",
+        "patchId": "oracle-fusion"
+      },
+      "steps": [
+        {
+          "skipInReport": false,
+          "action": "navigate",
+          "value": "https://erp.example.com/fscmUI"
+        },
+        {
+          "locator": {
+            "primary": "#invoice-type"
+          },
+          "skipInReport": false,
+          "action": "selectOption",
+          "value": "Standard"
+        }
+      ]
+    }
+  },
+  {
+    "name": "recordingEnvelopeV2_invalid_version",
+    "schema": "RecordingEnvelopeSchema",
+    "input": {
+      "protocolVersion": "1.0",
+      "recordingSessionId": "not-a-uuid",
+      "recordedAt": "2026-12-09T10:00:00.000Z",
+      "producer": {
+        "kind": "extension",
+        "version": "1.0.0"
+      },
+      "capabilities": [],
+      "meta": {
+        "sourceUrl": "https://example.com",
+        "patchId": "generic"
+      },
+      "steps": []
+    },
+    "expectedSuccess": false
+  },
+  {
+    "name": "executionDispatch_valid_fixture",
+    "schema": "ExecutionDispatchPayloadSchema",
+    "input": {
+      "workspaceId": "ws-oracle-prod-001",
+      "recordingId": "a1111111-1111-4111-8111-111111111111",
+      "versionNumber": 1,
+      "environmentId": "e2222222-2222-4222-8222-222222222222",
+      "parameterValues": {
+        "username": "oracle_admin",
+        "invoiceNumber": "INV-2026-9994",
+        "approvalThreshold": 50000
+      },
+      "triggerSource": "PLATFORM_CHAIN",
+      "captureScreenshots": true,
+      "generatePdfReport": false,
+      "externalCorrelationId": "plat-job-exec-999",
+      "callbackUrl": "https://platform.enterprise.internal/api/internal/replay/plat-job-exec-999",
+      "callbackToken": "sec_tok_live_platform_callback_xyz"
+    },
+    "expectedSuccess": true,
+    "expectedData": {
+      "workspaceId": "ws-oracle-prod-001",
+      "recordingId": "a1111111-1111-4111-8111-111111111111",
+      "versionNumber": 1,
+      "environmentId": "e2222222-2222-4222-8222-222222222222",
+      "parameterValues": {
+        "username": "oracle_admin",
+        "invoiceNumber": "INV-2026-9994",
+        "approvalThreshold": 50000
+      },
+      "triggerSource": "PLATFORM_CHAIN",
+      "captureScreenshots": true,
+      "generatePdfReport": false,
+      "externalCorrelationId": "plat-job-exec-999",
+      "callbackUrl": "https://platform.enterprise.internal/api/internal/replay/plat-job-exec-999",
+      "callbackToken": "sec_tok_live_platform_callback_xyz"
+    }
+  },
+  {
+    "name": "executionDispatch_invalid_uuid",
+    "schema": "ExecutionDispatchPayloadSchema",
+    "input": {
+      "workspaceId": "ws-oracle-prod-001",
+      "recordingId": "not-a-uuid",
+      "versionNumber": 1,
+      "environmentId": "e2222222-2222-4222-8222-222222222222",
+      "parameterValues": {
+        "username": "oracle_admin",
+        "invoiceNumber": "INV-2026-9994",
+        "approvalThreshold": 50000
+      },
+      "triggerSource": "PLATFORM_CHAIN",
+      "captureScreenshots": true,
+      "generatePdfReport": false,
+      "externalCorrelationId": "plat-job-exec-999",
+      "callbackUrl": "https://platform.enterprise.internal/api/internal/replay/plat-job-exec-999",
+      "callbackToken": "sec_tok_live_platform_callback_xyz"
+    },
+    "expectedSuccess": false
+  },
+  {
+    "name": "workClaimResponse_valid_fixture",
+    "schema": "WorkClaimResponseSchema",
+    "input": {
+      "claimed": true,
+      "run": {
+        "runId": "33333333-3333-4333-8333-333333333333",
+        "orgId": "00000000-0000-4000-8000-000000000001",
+        "recordingId": "a1111111-1111-4111-8111-111111111111",
+        "recordingVersionId": "44444444-4444-4444-8444-444444444444",
+        "environmentId": "e2222222-2222-4222-8222-222222222222",
+        "parameterValues": {
+          "username": "oracle_admin",
+          "invoiceNumber": "INV-2026-9994"
+        },
+        "rawSteps": [
+          {
+            "index": 0,
+            "action": "navigate",
+            "selector": "body",
+            "url": "https://oracle-erp.internal/login",
+            "isParameterized": false
+          },
+          {
+            "index": 1,
+            "action": "fill",
+            "selector": "input[name=\"userid\"]",
+            "value": "oracle_admin",
+            "isParameterized": false
+          }
+        ],
+        "baseUrl": "https://oracle-erp.internal",
+        "executionToken": "jwt_ephemeral_worker_exec_token_abc",
+        "leaseExpiresAt": "2026-12-09T11:01:48.612Z"
+      }
+    },
+    "expectedSuccess": true,
+    "expectedData": {
+      "claimed": true,
+      "run": {
+        "runId": "33333333-3333-4333-8333-333333333333",
+        "orgId": "00000000-0000-4000-8000-000000000001",
+        "recordingId": "a1111111-1111-4111-8111-111111111111",
+        "recordingVersionId": "44444444-4444-4444-8444-444444444444",
+        "environmentId": "e2222222-2222-4222-8222-222222222222",
+        "parameterValues": {
+          "username": "oracle_admin",
+          "invoiceNumber": "INV-2026-9994"
+        },
+        "rawSteps": [
+          {
+            "index": 0,
+            "action": "navigate",
+            "selector": "body",
+            "url": "https://oracle-erp.internal/login",
+            "isParameterized": false
+          },
+          {
+            "index": 1,
+            "action": "fill",
+            "selector": "input[name=\"userid\"]",
+            "value": "oracle_admin",
+            "isParameterized": false
+          }
+        ],
+        "baseUrl": "https://oracle-erp.internal",
+        "executionToken": "jwt_ephemeral_worker_exec_token_abc",
+        "leaseExpiresAt": "2026-12-09T11:01:48.612Z"
+      }
+    }
+  },
+  {
+    "name": "outputsCallback_valid",
+    "schema": "OutputsCallbackPayloadSchema",
+    "input": {
+      "runId": "33333333-3333-4333-8333-333333333333",
+      "outputs": {
+        "generatedInvoiceId": "AP-INV-990142",
+        "taxCalculated": 1250.5,
+        "statusResult": "APPROVED"
+      }
+    },
+    "expectedSuccess": true,
+    "expectedData": {
+      "runId": "33333333-3333-4333-8333-333333333333",
+      "outputs": {
+        "generatedInvoiceId": "AP-INV-990142",
+        "taxCalculated": 1250.5,
+        "statusResult": "APPROVED"
+      }
+    }
+  },
+  {
+    "name": "createSchedule_valid_defaults",
+    "schema": "CreateAutomationScheduleSchema",
+    "input": {
+      "name": "Nightly",
+      "recordingId": "33333333-3333-4333-8333-333333333333",
+      "cronExpression": "0 0 * * *"
+    },
+    "expectedSuccess": true,
+    "expectedData": {
+      "name": "Nightly",
+      "recordingId": "33333333-3333-4333-8333-333333333333",
+      "cronExpression": "0 0 * * *",
+      "timezone": "UTC",
+      "parameters": {},
+      "enabled": true
+    }
+  },
+  {
+    "name": "apiError_valid",
+    "schema": "FlowTraceErrorPayloadSchema",
+    "input": {
+      "code": "INVALID_PAYLOAD",
+      "message": "Bad input",
+      "details": {
+        "field": "name"
+      },
+      "timestamp": "2026-12-09T10:00:00.000Z"
+    },
+    "expectedSuccess": true,
+    "expectedData": {
+      "code": "INVALID_PAYLOAD",
+      "message": "Bad input",
+      "details": {
+        "field": "name"
+      },
+      "timestamp": "2026-12-09T10:00:00.000Z"
+    }
+  },
+  {
+    "name": "apiError_invalid_code",
+    "schema": "FlowTraceErrorPayloadSchema",
+    "input": {
+      "code": "UNKNOWN_CODE",
+      "message": "Bad",
+      "timestamp": "2026-12-09T10:00:00.000Z"
+    },
+    "expectedSuccess": false
+  }
+]
